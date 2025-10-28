@@ -1,25 +1,32 @@
+import logging
+
+from dotenv import load_dotenv
 from flask import Flask, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
+from flask_migrate import Migrate
 
 
 db = SQLAlchemy()
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
 login_manager.login_message_category = "warning"
+migrate = Migrate()
 
 
 def create_app():
+    load_dotenv()
+
     app = Flask(__name__)
-    app.config.from_mapping(
-        SECRET_KEY="dev",
-        SQLALCHEMY_DATABASE_URI="mysql+pymysql://root:@localhost/todo_app",
-        SQLALCHEMY_TRACK_MODIFICATIONS=False,
-    )
+    from .config import get_config
+
+    config_cls = get_config(None)
+    app.config.from_object(config_cls)
 
     # Kaitkan instance SQLAlchemy dan LoginManager dengan aplikasi Flask ini.
     db.init_app(app)
     login_manager.init_app(app)
+    migrate.init_app(app, db)
 
     from .auth.routes import auth_bp
     from .todo.routes import todo_bp
@@ -34,8 +41,9 @@ def create_app():
     with app.app_context():
         from . import models  # noqa: F401
 
-        # Buat semua tabel bila belum ada; aman untuk inisialisasi awal, migrasi tetap pakai tool khusus.
-        db.create_all()
+        if app.config.get("AUTO_CREATE_DB", False):
+            # Buat semua tabel bila belum ada; aman untuk inisialisasi awal, migrasi tetap pakai tool khusus.
+            db.create_all()
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -43,4 +51,13 @@ def create_app():
 
         return db.session.get(User, int(user_id))
 
+    configure_logging(app)
+
     return app
+
+
+def configure_logging(app: Flask) -> None:
+    level_name = app.config.get("LOG_LEVEL", "INFO").upper()
+    level = getattr(logging, level_name, logging.INFO)
+    logging.basicConfig(level=level)
+    app.logger.setLevel(level)
