@@ -23,6 +23,9 @@ class ProductionConfig(Config):
     DEBUG = False
     TESTING = False
     AUTO_CREATE_DB = os.getenv("AUTO_CREATE_DB", "false").lower() == "true"
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
 
 
 class TestingConfig(Config):

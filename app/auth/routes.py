@@ -3,7 +3,7 @@ from __future__ import annotations
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
-from .. import db
+from .. import db, limiter
 from ..models import User
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -35,6 +35,7 @@ def register():
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"], error_message="Terlalu banyak percobaan login. Coba lagi nanti.")
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("todo.list_todos"))
