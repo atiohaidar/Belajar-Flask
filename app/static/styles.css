@@ -1,0 +1,15 @@
+body {
+  background-color: #f8f9fa;
+}
+
+main {
+  min-height: 70vh;
+}
+
+.messages {
+  margin-bottom: 1.5rem;
+}
+
+.messages .alert {
+  margin-bottom: 0.75rem;
+}

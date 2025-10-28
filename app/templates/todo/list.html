@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Todo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Daftar Todo</h2>
+  <a class="btn btn-success" href="{{ url_for('todo.create_todo') }}">Tambah Todo</a>
+</div>
+
+{% if todos %}
+<ul class="list-group">
+  {% for todo in todos %}
+  <li class="list-group-item d-flex justify-content-between align-items-start">
+    <div class="ms-2 me-auto">
+      <div class="fw-bold">
+        {% if todo.completed %}
+        <span class="badge text-bg-success me-2">Selesai</span>
+        {% else %}
+        <span class="badge text-bg-secondary me-2">Belum</span>
+        {% endif %}
+        {{ todo.title }}
+      </div>
+      {% if todo.description %}
+      <p class="mb-1 text-muted">{{ todo.description }}</p>
+      {% endif %}
+      <small class="text-muted">Dibuat: {{ todo.created_at.strftime('%d %b %Y %H:%M') }}</small>
+    </div>
+    <div class="btn-group" role="group" aria-label="Actions">
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('todo.edit_todo', todo_id=todo.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('todo.delete_todo', todo_id=todo.id) }}" onsubmit="return confirm('Yakin hapus todo ini?');">
+        <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="alert alert-info">Belum ada todo. Yuk tambahkan!</div>
+{% endif %}
+{% endblock %}
